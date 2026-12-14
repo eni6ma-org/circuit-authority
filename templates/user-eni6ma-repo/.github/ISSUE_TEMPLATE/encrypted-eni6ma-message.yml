@@ -1,0 +1,49 @@
+name: Encrypted ENI6MA E6M-S1 Packet
+description: Submit a sealed E6M-S1 (.eni6ma) ciphertext packet verified against this repository's pinned public/circuit.wasm SHA-256 handle.
+title: "[ENI6MA-E6M-S1] Sealed Packet"
+labels:
+  - eni6ma-sealed
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Plaintext Prohibition Notice
+        GitHub Issues in this repository remain publicly readable on GitHub servers. **Never enter message plaintext, real subject lines, personal identifiers, or unsealed attachments into the Issue title or form fields.** Seal the message locally at `https://eni6ma.org/encrypt` or with the offline `passplus` CLI after verifying `SHA-256(public/circuit.wasm)` against the recipient's pinned `eni6ma:sha256:` handle, then paste only the resulting `E6M-S1` ciphertext payload below.
+
+  - type: input
+    id: recipient_handle
+    attributes:
+      label: Verified Recipient Circuit Handle
+      description: Enter the exact eni6ma:sha256:<64-lowercase-hex> handle verified against public/circuit.wasm before sealing.
+      placeholder: "eni6ma:sha256:..."
+    validations:
+      required: true
+
+  - type: input
+    id: packet_sha256
+    attributes:
+      label: Sealed Packet SHA-256 Digest
+      description: Lowercase 64-character hexadecimal SHA-256 digest of the canonical .eni6ma packet bytes.
+      placeholder: "64 lowercase hexadecimal characters"
+    validations:
+      required: true
+
+  - type: textarea
+    id: sealed_packet
+    attributes:
+      label: Sealed E6M-S1 Packet Payload (.eni6ma Canonical JSON or Base64url)
+      description: Paste ONLY the signed and sealed ENI6MA-MAIL-PACKET-V1 canonical JSON object (suite E6M-S1) or its unpadded base64url transport encoding.
+      placeholder: '{"packet":{"body":"...","header":{"body_nonce":"...","id":"...","sender":"eni6ma:sha256:...","suite":"E6M-S1","version":1},"recipients":[{"encapsulation":"...","wrapped_key":"..."}]},"signature":"..."}'
+      render: json
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: ciphertext_confirmations
+    attributes:
+      label: Cryptographic Hygiene Confirmations
+      options:
+        - label: Zero message plaintext or confidential subject text appears in the Issue title or form fields.
+          required: true
+        - label: Raw bytes of public/circuit.wasm matched the pinned eni6ma:sha256: handle prior to E6M-S1 encapsulation.
+          required: true

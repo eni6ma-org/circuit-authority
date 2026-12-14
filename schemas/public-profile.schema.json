@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eni6ma-org/circuit-authority/schemas/public-profile.schema.json",
+  "title": "ENI6MA Sovereign Public Profile Metadata",
+  "description": "Owner-selected public profile metadata stored alongside a public WebAssembly bundle inside handles/<sha256>/profile.json or public/profile.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bound_email",
+    "certificates",
+    "display_name",
+    "github_repo",
+    "handle",
+    "hosting_mode",
+    "locations",
+    "updated_at",
+    "version"
+  ],
+  "properties": {
+    "bound_email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 254,
+      "description": "Owner-selected contact email address for receiving .eni6ma attachments, or null when omitted."
+    },
+    "certificates": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "description": "Owner-declared public certificate identifiers or historical OpenPGP fingerprints."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Owner-selected display name or handle alias."
+    },
+    "github_repo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256,
+      "description": "HTTPS URL of github.com/<userhandle>/eni6ma when self-hosted, or null under fallback hosting."
+    },
+    "handle": {
+      "type": "string",
+      "pattern": "^eni6ma:sha256:[0-9a-f]{64}$",
+      "description": "Exact eni6ma:sha256: handle matching the SHA-256 digest of the companion WebAssembly bundle."
+    },
+    "hosting_mode": {
+      "type": "string",
+      "enum": [
+        "self-github",
+        "eni6ma-org-fallback"
+      ],
+      "description": "Publication mode governing where the companion public WebAssembly bundle resides."
+    },
+    "locations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^https://[^\\s]+$"
+      },
+      "description": "HTTPS download URLs serving the exact raw bytes of the companion WebAssembly bundle."
+    },
+    "synthetic_example": {
+      "type": "boolean",
+      "description": "Optional boolean flag marking deterministic synthetic example records."
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "Restricted UTC timestamp recording the latest profile publication."
+    },
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Profile metadata schema version fixed at integer 1."
+    }
+  }
+}

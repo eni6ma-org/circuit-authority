@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eni6ma-org/circuit-authority/schemas/directory-record.schema.json",
+  "title": "ENI6MA-DIRECTORY-V1 Signed Directory Record",
+  "description": "Domain-separated ML-DSA-65 signed wrapper binding an eni6ma:sha256: public circuit handle to sequence-numbered HTTPS download locations under ENI6MA-DIRECTORY-V1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object",
+    "signature"
+  ],
+  "properties": {
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expires_at",
+        "handle",
+        "issued_at",
+        "issuer",
+        "locations",
+        "sequence",
+        "status",
+        "version"
+      ],
+      "properties": {
+        "expires_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "description": "Restricted UTC expiration timestamp in YYYY-MM-DDTHH:MM:SSZ format."
+        },
+        "handle": {
+          "type": "string",
+          "pattern": "^eni6ma:sha256:[0-9a-f]{64}$",
+          "description": "Subject public circuit handle derived from the raw SHA-256 digest of the WebAssembly bundle."
+        },
+        "issued_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "description": "Restricted UTC issuance timestamp in YYYY-MM-DDTHH:MM:SSZ format."
+        },
+        "issuer": {
+          "type": "string",
+          "pattern": "^eni6ma:sha256:[0-9a-f]{64}$",
+          "description": "Full eni6ma:sha256: handle of the signing Circuit Authority public bundle."
+        },
+        "locations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^https://[^\\s]+$"
+          },
+          "description": "Ordered non-empty array of HTTPS URLs resolving directly to the pinned WebAssembly public bundle."
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "Monotonically increasing positive sequence integer scoped to issuer and handle."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "retired",
+            "revoked"
+          ],
+          "description": "Lifecycle status asserted by the signing Circuit Authority."
+        },
+        "version": {
+          "type": "integer",
+          "const": 1,
+          "description": "Wire schema version fixed at integer 1."
+        }
+      }
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{4412}$",
+      "description": "Unpadded RFC 4648 base64url encoding of the 3,309-byte ML-DSA-65 signature over ASCII(ENI6MA-DIRECTORY-V1) || 0x00 || JCS(object)."
+    }
+  }
+}

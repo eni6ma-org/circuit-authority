@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eni6ma-org/circuit-authority/schemas/research-project.schema.json",
+  "title": "ENI6MA-RESEARCH-PROJECT-V1 Non-Commercial Research Attestation Record",
+  "description": "Sovereign-signed developer research project binding stored at projects/<project-slug>.json, signed over ASCII(ENI6MA-RESEARCH-PROJECT-V1) || 0x00 || JCS(unsigned_project) and restricted strictly to non-commercial research.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attestation_signature",
+    "commercial_use",
+    "developer_github",
+    "developer_handle",
+    "organization",
+    "project_name",
+    "project_repo",
+    "project_slug",
+    "registered_at",
+    "scope",
+    "specification_summary"
+  ],
+  "properties": {
+    "attestation_signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{4412}$",
+      "description": "Unpadded RFC 4648 base64url encoding of the developer's 3,309-byte ML-DSA-65 signature over ASCII(ENI6MA-RESEARCH-PROJECT-V1) || 0x00 || JCS(unsigned_project)."
+    },
+    "commercial_use": {
+      "type": "boolean",
+      "const": false,
+      "description": "Mandatory non-commercial boolean flag; true values trigger COMMERCIAL_PROHIBITED rejection and require commercial licensing at https://eni6ma.com."
+    },
+    "developer_github": {
+      "type": "string",
+      "pattern": "^https://github\\.com/[A-Za-z0-9-]+$",
+      "description": "HTTPS URL of the confirmed developer's public GitHub account."
+    },
+    "developer_handle": {
+      "type": "string",
+      "pattern": "^eni6ma:sha256:[0-9a-f]{64}$",
+      "description": "Registered active eni6ma:sha256: handle whose ML-DSA-65 verification key validates attestation_signature."
+    },
+    "organization": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 160,
+      "description": "Academic institution, independent research laboratory, or qualifying non-commercial entity."
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 160,
+      "description": "Human-readable title of the non-commercial research project."
+    },
+    "project_repo": {
+      "type": "string",
+      "pattern": "^https://github\\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$",
+      "description": "HTTPS URL of the public GitHub repository hosting the research implementation or protocol evaluation."
+    },
+    "project_slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 96,
+      "description": "Lowercase hyphenated filename slug matching projects/<project_slug>.json."
+    },
+    "registered_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "Restricted UTC timestamp recording attestation enrollment."
+    },
+    "scope": {
+      "type": "string",
+      "const": "non-commercial-research",
+      "description": "Explicit operational scope fixed to non-commercial-research."
+    },
+    "specification_summary": {
+      "type": "string",
+      "minLength": 24,
+      "maxLength": 2000,
+      "description": "Concise technical description of the non-commercial research protocol evaluation and experimental boundary."
+    }
+  }
+}

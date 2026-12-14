@@ -1,0 +1,19 @@
+{
+  "name": "@eni6ma-org/circuit-authority",
+  "version": "0.1.0",
+  "description": "Public SHA-256 circuit authority registry, RFC 8785 JCS and eni6ma.public.v1 Wasm bundle validators, non-commercial research project bindings, and user repository starter template for ENI6MA 10666.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "seed:synthetic": "node scripts/seed-synthetic-fixtures.mjs",
+    "test": "node --test tests/authority-validation.test.mjs",
+    "validate": "node scripts/validate-authority-repo.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.5.4"
+  }
+}

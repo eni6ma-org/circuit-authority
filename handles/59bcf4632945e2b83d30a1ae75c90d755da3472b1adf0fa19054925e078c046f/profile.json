@@ -1,0 +1,16 @@
+{
+  "bound_email": "bob.synthetic@example.org",
+  "certificates": [
+    "openpgp:v4:b9c8d7e6f5a4031223344556677889900aabbccd"
+  ],
+  "display_name": "Bob Chen (Synthetic Fallback Example)",
+  "github_repo": null,
+  "handle": "eni6ma:sha256:59bcf4632945e2b83d30a1ae75c90d755da3472b1adf0fa19054925e078c046f",
+  "hosting_mode": "eni6ma-org-fallback",
+  "locations": [
+    "https://raw.githubusercontent.com/eni6ma-org/circuit-authority/main/handles/59bcf4632945e2b83d30a1ae75c90d755da3472b1adf0fa19054925e078c046f/public.wasm"
+  ],
+  "synthetic_example": true,
+  "updated_at": "2026-12-14T00:00:00Z",
+  "version": 1
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Seal an E6M-S1 Packet in Browser Memory (Zero Server Storage)
+    url: https://eni6ma.org/encrypt
+    about: Encrypt and sign an E6M-S1 message locally against this repository's pinned SHA-256 WebAssembly bundle before submitting a sealed Issue.
+  - name: Inspect Public SHA-256 Circuit Authority Directory
+    url: https://eni6ma.org/directory
+    about: Verify registered handle locations and signed ENI6MA-STATUS-V1 status records.

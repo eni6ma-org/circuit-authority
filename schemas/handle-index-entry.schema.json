@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eni6ma-org/circuit-authority/schemas/handle-index-entry.schema.json",
+  "title": "ENI6MA Public Circuit Authority Handle Index Entry",
+  "description": "Single-line RFC 8785 canonical JSON entry inside index/handles.ndjson indexing a registered public sovereign handle, hosting mode, and candidate HTTPS bundle locations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bound_email",
+    "certificates",
+    "display_name",
+    "github_repo",
+    "handle",
+    "hosting_mode",
+    "locations",
+    "registered_at",
+    "status"
+  ],
+  "properties": {
+    "bound_email": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 254,
+      "description": "Owner-declared contact email address, or null when omitted."
+    },
+    "certificates": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      },
+      "description": "Owner-declared public certificate identifiers or legacy fingerprint references."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Owner-selected human-readable display label or pseudonym."
+    },
+    "github_repo": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256,
+      "description": "HTTPS URL of the registrant's github.com/<userhandle>/eni6ma repository when hosting_mode equals self-github, or null when hosting_mode equals eni6ma-org-fallback."
+    },
+    "handle": {
+      "type": "string",
+      "pattern": "^eni6ma:sha256:[0-9a-f]{64}$",
+      "description": "Canonical 64-character lowercase hexadecimal SHA-256 handle of the public WebAssembly bundle."
+    },
+    "hosting_mode": {
+      "type": "string",
+      "enum": [
+        "self-github",
+        "eni6ma-org-fallback"
+      ],
+      "description": "Publication path distinguishing user-controlled GitHub repositories from fallback hosting under handles/<sha256>/."
+    },
+    "locations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^https://[^\\s]+$"
+      },
+      "description": "HTTPS URLs serving the raw WebAssembly public bundle."
+    },
+    "registered_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "Restricted UTC timestamp recording enrollment into index/handles.ndjson."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "retired",
+        "revoked"
+      ],
+      "description": "Current status matching the authoritative signed status record under records/<sha256>/status.json."
+    },
+    "synthetic_example": {
+      "type": "boolean",
+      "description": "Optional boolean flag marking deterministic synthetic conformance entries."
+    }
+  }
+}

@@ -1,0 +1,210 @@
+name: Verify ENI6MA Public Bundle
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-bundle:
+    name: Validate Wasm Framing, eni6ma.public.v1 Descriptors, and SHA-256 Pin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify public bundle and profile integrity without executing Wasm
+        run: |
+          node --input-type=module <<'EOF'
+          import { createHash } from "node:crypto";
+          import { existsSync, readFileSync } from "node:fs";
+
+          const WASM_HEADER = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
+          const SECTION_NAME = "eni6ma.public.v1";
+
+          function decodeShortestUleb128(buf, start) {
+            let result = 0;
+            let shift = 0;
+            let count = 0;
+            while (true) {
+              const pos = start + count;
+              if (pos >= buf.length || count >= 5) {
+                throw new Error("Invalid or truncated unsigned LEB128 length.");
+              }
+              const byte = buf[pos];
+              if (count === 4 && (byte & 0xf0) !== 0) {
+                throw new Error("Unsigned LEB128 overflows uint32.");
+              }
+              const low = byte & 0x7f;
+              result += low * (2 ** shift);
+              count += 1;
+              if ((byte & 0x80) === 0) {
+                if (count > 1 && low === 0) {
+                  throw new Error("Overlong unsigned LEB128 encoding rejected.");
+                }
+                return { value: result, next: start + count };
+              }
+              shift += 7;
+            }
+          }
+
+          function canonicalizeJcs(val) {
+            if (val === null || typeof val === "boolean") return JSON.stringify(val);
+            if (typeof val === "number") {
+              if (!Number.isFinite(val)) throw new Error("Non-finite number.");
+              return Object.is(val, -0) ? "0" : Number(val).toString();
+            }
+            if (typeof val === "string") return JSON.stringify(val);
+            if (Array.isArray(val)) return `[${val.map(canonicalizeJcs).join(",")}]`;
+            const keys = Object.keys(val).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+            return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalizeJcs(val[k])}`).join(",")}}`;
+          }
+
+          function assertNoDuplicateKeys(jsonText) {
+            let i = 0;
+            const n = jsonText.length;
+            const ws = () => { while (i < n && " \t\r\n".includes(jsonText[i])) i += 1; };
+            function readStr() {
+              i += 1;
+              let s = "";
+              while (i < n) {
+                const c = jsonText[i++];
+                if (c === '"') return s;
+                if (c === "\\") {
+                  const e = jsonText[i++];
+                  if (e === "u") {
+                    s += String.fromCharCode(Number.parseInt(jsonText.slice(i, i + 4), 16));
+                    i += 4;
+                  } else {
+                    const map = { '"': '"', "\\": "\\", "/": "/", b: "\b", f: "\f", n: "\n", r: "\r", t: "\t" };
+                    s += map[e] ?? e;
+                  }
+                } else {
+                  s += c;
+                }
+              }
+              throw new Error("Unterminated string.");
+            }
+            function walk() {
+              ws();
+              const ch = jsonText[i];
+              if (ch === "{") {
+                i += 1; ws();
+                const seen = new Set();
+                if (jsonText[i] === "}") { i += 1; return; }
+                while (i < n) {
+                  ws();
+                  const key = readStr();
+                  if (seen.has(key)) throw new Error(`Duplicate JSON member: ${key}`);
+                  seen.add(key);
+                  ws(); i += 1;
+                  walk();
+                  ws();
+                  if (jsonText[i] === ",") { i += 1; continue; }
+                  if (jsonText[i] === "}") { i += 1; return; }
+                  throw new Error("Malformed JSON object.");
+                }
+              } else if (ch === "[") {
+                i += 1; ws();
+                if (jsonText[i] === "]") { i += 1; return; }
+                while (i < n) {
+                  walk(); ws();
+                  if (jsonText[i] === ",") { i += 1; continue; }
+                  if (jsonText[i] === "]") { i += 1; return; }
+                  throw new Error("Malformed JSON array.");
+                }
+              } else if (ch === '"') {
+                readStr();
+              } else {
+                while (i < n && !",}] \t\r\n".includes(jsonText[i])) i += 1;
+              }
+            }
+            walk();
+          }
+
+          function decodeBase64UrlStrict(str, expectedLen, field) {
+            if (typeof str !== "string" || !/^[A-Za-z0-9_-]+$/.test(str) || str.length % 4 === 1) {
+              throw new Error(`Invalid unpadded base64url in ${field}.`);
+            }
+            const raw = Buffer.from(str, "base64url");
+            if (raw.toString("base64url") !== str || raw.length !== expectedLen) {
+              throw new Error(`${field} decoded length ${raw.length} disagrees with expected ${expectedLen}.`);
+            }
+          }
+
+          for (const profilePath of ["public/profile.example.json", "public/profile.json"]) {
+            if (existsSync(profilePath)) {
+              const text = new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(profilePath));
+              assertNoDuplicateKeys(text);
+              const prof = JSON.parse(text);
+              if (!/^eni6ma:sha256:[0-9a-f]{64}$/.test(prof.handle)) {
+                throw new Error(`Invalid handle in ${profilePath}.`);
+              }
+              console.log(`[PASS] Verified profile syntax: ${profilePath}`);
+            }
+          }
+
+          const hasWasm = existsSync("public/circuit.wasm");
+          const hasSidecar = existsSync("public/circuit.wasm.sha256");
+          if (hasWasm !== hasSidecar) {
+            throw new Error("public/circuit.wasm and public/circuit.wasm.sha256 must be published together.");
+          }
+
+          if (hasWasm) {
+            const wasm = readFileSync("public/circuit.wasm");
+            if (wasm.length < 8 || !wasm.subarray(0, 8).equals(WASM_HEADER)) {
+              throw new Error("Invalid WebAssembly v1 magic/version header.");
+            }
+            const actualHex = createHash("sha256").update(wasm).digest("hex");
+            const sidecarHex = readFileSync("public/circuit.wasm.sha256", "utf8").trim().split(/\s+/)[0];
+            if (actualHex !== sidecarHex) {
+              throw new Error(`SHA-256 mismatch: wasm=${actualHex} sidecar=${sidecarHex}`);
+            }
+
+            if (wasm[8] !== 0x00) {
+              throw new Error("Expected single custom section (0x00) in public/circuit.wasm.");
+            }
+            const secLen = decodeShortestUleb128(wasm, 9);
+            if (secLen.next + secLen.value !== wasm.length) {
+              throw new Error("Custom section size does not match exact end of public/circuit.wasm.");
+            }
+            const nameLen = decodeShortestUleb128(wasm, secLen.next);
+            const nameStr = new TextDecoder("utf-8", { fatal: true }).decode(
+              wasm.subarray(nameLen.next, nameLen.next + nameLen.value)
+            );
+            if (nameStr !== SECTION_NAME) {
+              throw new Error(`Unexpected custom section name: ${nameStr}`);
+            }
+            const payloadBuf = wasm.subarray(nameLen.next + nameLen.value);
+            const payloadText = new TextDecoder("utf-8", { fatal: true }).decode(payloadBuf);
+            assertNoDuplicateKeys(payloadText);
+            const desc = JSON.parse(payloadText);
+            if (canonicalizeJcs(desc) !== payloadText) {
+              throw new Error("eni6ma.public.v1 payload violates RFC 8785 canonical JSON.");
+            }
+            if (desc.version !== 1 || desc.suite !== "E6M-S1") {
+              throw new Error("Unsupported version or suite in eni6ma.public.v1.");
+            }
+            decodeBase64UrlStrict(desc.seal_public, 1184, "seal_public");
+            decodeBase64UrlStrict(desc.sign_public, 1952, "sign_public");
+
+            if (existsSync("public/profile.json")) {
+              const prof = JSON.parse(readFileSync("public/profile.json", "utf8"));
+              if (prof.handle !== `eni6ma:sha256:${actualHex}`) {
+                throw new Error("public/profile.json handle disagrees with SHA-256(public/circuit.wasm).");
+              }
+            }
+            console.log(`[PASS] Verified public/circuit.wasm => eni6ma:sha256:${actualHex}`);
+          } else {
+            console.log("[PASS] Starter template verified (awaiting user publication of public/circuit.wasm).");
+          }
+          EOF

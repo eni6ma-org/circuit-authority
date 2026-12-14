@@ -1,0 +1,16 @@
+{
+  "bound_email": "alice.synthetic@example.org",
+  "certificates": [
+    "openpgp:v4:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4"
+  ],
+  "display_name": "Alice Rivera (Synthetic Example)",
+  "github_repo": "https://github.com/alice-example/eni6ma",
+  "handle": "eni6ma:sha256:2742604ba4afba8dd3bbfcd332387d9c1eaf0656b048444b473fd7c76e62d2b5",
+  "hosting_mode": "self-github",
+  "locations": [
+    "https://raw.githubusercontent.com/alice-example/eni6ma/main/public/circuit.wasm"
+  ],
+  "synthetic_example": true,
+  "updated_at": "2026-12-14T00:00:00Z",
+  "version": 1
+}

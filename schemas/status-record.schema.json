@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eni6ma-org/circuit-authority/schemas/status-record.schema.json",
+  "title": "ENI6MA-STATUS-V1 Signed Status Record",
+  "description": "Domain-separated ML-DSA-65 signed wrapper recording lifecycle status (active, retired, or revoked) for an eni6ma:sha256: handle under ENI6MA-STATUS-V1 without location or alias fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "object",
+    "signature"
+  ],
+  "properties": {
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expires_at",
+        "handle",
+        "issued_at",
+        "issuer",
+        "sequence",
+        "status",
+        "version"
+      ],
+      "properties": {
+        "expires_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "description": "Restricted UTC expiration timestamp in YYYY-MM-DDTHH:MM:SSZ format."
+        },
+        "handle": {
+          "type": "string",
+          "pattern": "^eni6ma:sha256:[0-9a-f]{64}$",
+          "description": "Subject public circuit handle governed by this status assertion."
+        },
+        "issued_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "description": "Restricted UTC issuance timestamp in YYYY-MM-DDTHH:MM:SSZ format."
+        },
+        "issuer": {
+          "type": "string",
+          "pattern": "^eni6ma:sha256:[0-9a-f]{64}$",
+          "description": "Full eni6ma:sha256: handle of the signing Circuit Authority public bundle."
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "Monotonically increasing positive sequence integer scoped to issuer and handle."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "retired",
+            "revoked"
+          ],
+          "description": "Authoritative status value asserted by the signing Circuit Authority."
+        },
+        "version": {
+          "type": "integer",
+          "const": 1,
+          "description": "Wire schema version fixed at integer 1."
+        }
+      }
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "Optional diagnostic reason string kept outside the signed ENI6MA-STATUS-V1 base object."
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{4412}$",
+      "description": "Unpadded RFC 4648 base64url encoding of the 3,309-byte ML-DSA-65 signature over ASCII(ENI6MA-STATUS-V1) || 0x00 || JCS(object)."
+    }
+  }
+}

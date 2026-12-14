@@ -1,0 +1,33 @@
+name: Validate Circuit Authority Repository
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-authority:
+    name: Run JCS, Wasm Bundle, ML-DSA-65 Signature, and Non-Commercial Scope Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Execute conformance and negative test suite
+        run: npm test
+
+      - name: Validate entire Circuit Authority repository state
+        run: node scripts/validate-authority-repo.mjs

@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+*.log
+*.tmp
+.DS_Store
+private/
+*.private.wasm
+*.secret
+*.key
